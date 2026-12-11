@@ -35,7 +35,8 @@ const CONFIG = {
   //  nameAr/labelAr = version arabe (optionnel)
   offers: [
     { id: 'A', name: 'Offre A', nameAr: 'العرض أ', qty: 1, label: '1 thermos', labelAr: 'ترمس واحد', price: 200, badge: '', featured: false },
-    { id: 'B', name: 'Offre B', nameAr: 'العرض ب', qty: 3, label: '3 thermos (2 + 1 gratuit)', labelAr: '3 ترمس (2 + 1 مجاني)', price: 500, badge: 'Meilleure offre', badgeAr: 'أفضل عرض', featured: true, save: 100 },
+    { id: 'B', name: 'Offre B', nameAr: 'العرض ب', qty: 3, label: '3 thermos (2 + 1 gratuit)', labelAr: '3 ترمس (2 + 1 مجاني)', price: 500, badge: 'Meilleure offre', badgeAr: 'أفضل عرض', featured: false, save: 100 },
+    { id: 'C', name: 'Pack 5 Thermos + 1 GRATUIT', nameAr: 'باك 5 ترمس + 1 مجاني', qty: 6, label: '6 thermos (5 + 1 gratuit)', labelAr: '6 ترمس (5 + 1 مجاني)', price: 900, badge: 'Meilleur rapport qualité-prix', badgeAr: 'أفضل قيمة', featured: true, save: 300, bestValue: true, freeBadge: '+ 1 GRATUIT', freeBadgeAr: '+ 1 مجاني' },
   ],
 
   // ---- LIVRAISON PAR VILLE (fee/time vide = ligne masquée) ----
@@ -284,14 +285,16 @@ const I18N = {
         ? '<div class="offer-savings"><svg class="icon"><use href="#i-tag"/></svg>' + pick('Vous économisez ', 'توفير ') + money(savings) + '</div>'
         : '<div class="offer-savings"></div>';
       const badge = o.badge ? '<div class="offer-badge">' + pick(o.badge, o.badgeAr) + '</div>' : '';
+      const freeBadge = o.freeBadge ? '<div class="offer-free-badge"><svg class="icon"><use href="#i-check"/></svg>' + pick(o.freeBadge, o.freeBadgeAr) + '</div>' : '';
       const cta = hasPrice
         ? '<button type="button" class="offer-cta" data-offer="' + o.id + '">' + t('offers.cta') + '</button>'
         : '<button type="button" class="offer-cta secondary" data-offer-contact="' + o.id + '">' + pick('Me contacter', 'اتصل بي') + '</button>';
       return '' +
-        '<div class="offer-card' + (o.featured ? ' featured' : '') + '" data-card="' + o.id + '">' +
+        '<div class="offer-card' + (o.featured ? ' featured' : '') + (o.bestValue ? ' best-value' : '') + '" data-card="' + o.id + '">' +
           badge +
           '<div class="offer-name">' + pick(o.name, o.nameAr) + '</div>' +
           '<div class="offer-qty">' + pick(o.label, o.labelAr) + '</div>' +
+          freeBadge +
           '<div class="offer-price">' + (hasPrice ? money(price) : pick('Sur demande', 'عند الطلب')) + '</div>' +
           '<span class="offer-unit">' + unit + '</span>' +
           savingsHtml +
