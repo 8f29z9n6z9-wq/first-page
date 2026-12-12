@@ -37,6 +37,7 @@ const CONFIG = {
     { id: 'A', name: 'Offre A', nameAr: 'العرض أ', qty: 1, label: '1 thermos', labelAr: 'ترمس واحد', price: 200, badge: '', featured: false },
     { id: 'B', name: 'Offre B', nameAr: 'العرض ب', qty: 3, label: '3 thermos (2 + 1 gratuit)', labelAr: '3 ترمس (2 + 1 مجاني)', price: 500, badge: 'Meilleure offre', badgeAr: 'أفضل عرض', featured: false, save: 100 },
     { id: 'C', name: 'Pack 5 Thermos + 1 GRATUIT', nameAr: 'باك 5 ترمس + 1 مجاني', qty: 6, label: '6 thermos (5 + 1 gratuit)', labelAr: '6 ترمس (5 + 1 مجاني)', price: 900, badge: 'Meilleur rapport qualité-prix', badgeAr: 'أفضل قيمة', featured: true, save: 300, bestValue: true, freeBadge: '+ 1 GRATUIT', freeBadgeAr: '+ 1 مجاني' },
+    { id: 'D', name: 'Pack of 5 Thermos', qty: 7, label: 'You get 7 thermos in total', price: 1000, badge: 'BEST DEAL', save: 400, bestDeal: true, freeBadge: '+ 2 FREE Thermos 🎁', unitText: '143 MAD / thermos', savingsText: 'You save 400 MAD', ctaText: 'Order Now', whatsappMessage: 'Hello, I want the promo: 5 thermos + 2 FREE for 1000 DH (cash on delivery).' },
   ],
 
   // ---- LIVRAISON PAR VILLE (fee/time vide = ligne masquée) ----
@@ -276,21 +277,25 @@ const I18N = {
     grid.innerHTML = CONFIG.offers.map((o) => {
       const price = o.price;
       const hasPrice = has(price);
-      const unit = hasPrice ? money(Math.round(price / o.qty)) + (isAr() ? ' / للوحدة' : ' / unité') : pick('À confirmer', 'غير مؤكد');
+      const unit = hasPrice ? (has(o.unitText) ? pick(o.unitText, o.unitTextAr) : money(Math.round(price / o.qty)) + (isAr() ? ' / للوحدة' : ' / unité')) : pick('À confirmer', 'غير مؤكد');
       let savings = has(o.save) ? o.save : 0;
       if (!has(o.save) && hasPrice && o.qty > 1 && CONFIG.offers[0] && has(CONFIG.offers[0].price)) {
         savings = Math.round((CONFIG.offers[0].price - price / o.qty) * o.qty);
       }
-      const savingsHtml = savings > 0
+      const savingsHtml = has(o.savingsText)
+        ? '<div class="offer-savings"><svg class="icon"><use href="#i-tag"/></svg>' + pick(o.savingsText, o.savingsTextAr) + '</div>'
+        : savings > 0
         ? '<div class="offer-savings"><svg class="icon"><use href="#i-tag"/></svg>' + pick('Vous économisez ', 'توفير ') + money(savings) + '</div>'
         : '<div class="offer-savings"></div>';
       const badge = o.badge ? '<div class="offer-badge">' + pick(o.badge, o.badgeAr) + '</div>' : '';
       const freeBadge = o.freeBadge ? '<div class="offer-free-badge"><svg class="icon"><use href="#i-check"/></svg>' + pick(o.freeBadge, o.freeBadgeAr) + '</div>' : '';
       const cta = hasPrice
-        ? '<button type="button" class="offer-cta" data-offer="' + o.id + '">' + t('offers.cta') + '</button>'
+        ? (has(o.whatsappMessage)
+          ? '<button type="button" class="offer-cta" data-offer-whatsapp="' + o.id + '">' + pick(o.ctaText, o.ctaTextAr) + '</button>'
+          : '<button type="button" class="offer-cta" data-offer="' + o.id + '">' + t('offers.cta') + '</button>')
         : '<button type="button" class="offer-cta secondary" data-offer-contact="' + o.id + '">' + pick('Me contacter', 'اتصل بي') + '</button>';
       return '' +
-        '<div class="offer-card' + (o.featured ? ' featured' : '') + (o.bestValue ? ' best-value' : '') + '" data-card="' + o.id + '">' +
+        '<div class="offer-card' + (o.featured ? ' featured' : '') + (o.bestValue ? ' best-value' : '') + (o.bestDeal ? ' best-deal' : '') + '" data-card="' + o.id + '">' +
           badge +
           '<div class="offer-name">' + pick(o.name, o.nameAr) + '</div>' +
           '<div class="offer-qty">' + pick(o.label, o.labelAr) + '</div>' +
@@ -304,6 +309,16 @@ const I18N = {
 
     $$('#offersGrid .offer-cta[data-offer]').forEach(btn => {
       btn.addEventListener('click', () => selectOffer(btn.getAttribute('data-offer')));
+    });
+    $$('#offersGrid .offer-cta[data-offer-whatsapp]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const o = CONFIG.offers.find(x => x.id === btn.getAttribute('data-offer-whatsapp'));
+        if (!o) return;
+        selectedOffer = o;
+        const select = $('#orderOffer');
+        if (select) select.value = o.id;
+        openWa(o.whatsappMessage);
+      });
     });
     $$('#offersGrid .offer-cta[data-offer-contact]').forEach(btn => {
       btn.addEventListener('click', () => {
